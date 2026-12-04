@@ -14,6 +14,9 @@ from aidial_adapter_dial.utils.storage import FileStorage
 
 _log = logging.getLogger(__name__)
 
+# Resources whose files live inside an owning project or skill
+_COMPLEX_RESOURCE_PREFIXES = ("projects/", "skills/")
+
 
 class AttachmentTransformer(BaseModel):
     local_storage: FileStorage
@@ -77,10 +80,25 @@ class AttachmentTransformer(BaseModel):
 
                 Note: ANY_USER_BUCKET includes LOCAL_USER_BUCKET
                 and any other bucket, since a file could have been *shared*.
+
+        project/skill files:
+            if proxy_mode:
+                < RESOURCE/BUCKET/PATH
+                > RESOURCE/BUCKET/PATH
+            else:
+                < RESOURCE/BUCKET/PATH
+                > files/REMOTE_USER_BUCKET/RESOURCE/BUCKET/PATH
+                where RESOURCE is projects or skills.
+
+                Note: the copy is a plain file, since no file upload
+                creates the owning project or skill on the remote DIAL.
         """
 
         if self.proxy_mode:
             return local_url
+
+        if local_url.startswith(_COMPLEX_RESOURCE_PREFIXES):
+            return f"files/{self.remote_user_bucket}/{local_url}"
 
         if not local_url.startswith("files/"):
             raise ValueError(
@@ -105,6 +123,10 @@ class AttachmentTransformer(BaseModel):
                 which implies:
                 < files/REMOTE_USER_BUCKET/ANY_USER_BUCKET/PATH
                 > files/ANY_USER_BUCKET/PATH
+
+                < files/REMOTE_USER_BUCKET/RESOURCE/BUCKET/PATH
+                > RESOURCE/BUCKET/PATH
+                where RESOURCE is projects or skills.
 
         Files created by the remote app:
             < files/REMOTE_APP_BUCKET/PATH
@@ -133,6 +155,9 @@ class AttachmentTransformer(BaseModel):
 
         if self.proxy_mode:
             return remote_url
+
+        if remote_path.startswith(_COMPLEX_RESOURCE_PREFIXES):
+            return remote_path
 
         return f"files/{remote_path}"
 
