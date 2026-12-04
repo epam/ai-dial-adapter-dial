@@ -47,6 +47,26 @@ async def _create_transformer(
             "files/unknown-user-bucket/path/to/shared/file.txt",
             "files/remote-user-bucket/unknown-user-bucket/path/to/shared/file.txt",
         ),
+        (
+            True,
+            "projects/bucket/project/files/context/doc.pdf",
+            "projects/bucket/project/files/context/doc.pdf",
+        ),
+        (
+            False,
+            "projects/bucket/project/files/context/doc.pdf",
+            "files/remote-user-bucket/projects/bucket/project/files/context/doc.pdf",
+        ),
+        (
+            True,
+            "skills/bucket/skill/files/SKILL.md",
+            "skills/bucket/skill/files/SKILL.md",
+        ),
+        (
+            False,
+            "skills/bucket/skill/files/SKILL.md",
+            "files/remote-user-bucket/skills/bucket/skill/files/SKILL.md",
+        ),
     ],
 )
 async def test_get_remote_url_success(
@@ -94,6 +114,16 @@ async def test_get_remote_url_invalid_prefix(local_url: str):
             False,
             "files/remote-user-bucket/path/to/shared.doc",
             "files/path/to/shared.doc",
+        ),
+        (
+            False,
+            "files/remote-user-bucket/projects/bucket/project/files/context/doc.pdf",
+            "projects/bucket/project/files/context/doc.pdf",
+        ),
+        (
+            False,
+            "files/remote-user-bucket/skills/bucket/skill/files/SKILL.md",
+            "skills/bucket/skill/files/SKILL.md",
         ),
     ],
 )
